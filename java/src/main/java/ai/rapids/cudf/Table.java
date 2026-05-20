@@ -310,7 +310,9 @@ public final class Table implements AutoCloseable {
 
   private static native long[] readParquetFromDataSource(String[] filterColumnNames,
                                                          boolean[] binaryToString, int timeUnit,
-                                                         long dataSourceHandle) throws CudfException;
+                                                         long dataSourceHandle,
+                                                         long skipRows,
+                                                         long numRows) throws CudfException;
 
   /**
    * Read in Avro formatted data.
@@ -1455,9 +1457,13 @@ public final class Table implements AutoCloseable {
   public static Table readParquet(ParquetOptions opts, DataSource ds) {
     long dataSourceHandle = DataSourceHelper.createWrapperDataSource(ds);
     try {
+      Long numRowsOpt = opts.getNumRows();
+      long numRowsVal = (numRowsOpt != null) ? numRowsOpt.longValue() : -1L;
       return new Table(readParquetFromDataSource(opts.getIncludeColumnNames(),
               opts.getReadBinaryAsString(), opts.timeUnit().typeId.getNativeId(),
-              dataSourceHandle));
+              dataSourceHandle,
+              opts.getSkipRows(),
+              numRowsVal));
     } finally {
       DataSourceHelper.destroyWrapperDataSource(dataSourceHandle);
     }

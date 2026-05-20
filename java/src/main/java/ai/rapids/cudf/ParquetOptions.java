@@ -20,6 +20,8 @@ public class ParquetOptions extends ColumnFilterOptions {
 
   private final DType unit;
   private final boolean[] readBinaryAsString;
+  private final long skipRows;
+  private final Long numRows;
 
   private ParquetOptions(Builder builder) {
     super(builder);
@@ -28,6 +30,8 @@ public class ParquetOptions extends ColumnFilterOptions {
     for (int i = 0 ; i < builder.binaryAsStringColumns.size() ; i++) {
       readBinaryAsString[i] = builder.binaryAsStringColumns.get(i);
     }
+    skipRows = builder.skipRows;
+    numRows = builder.numRows;
   }
 
   DType timeUnit() {
@@ -38,6 +42,14 @@ public class ParquetOptions extends ColumnFilterOptions {
     return readBinaryAsString;
   }
 
+  long getSkipRows() {
+    return skipRows;
+  }
+
+  Long getNumRows() {
+    return numRows;
+  }
+
   public static ParquetOptions.Builder builder() {
     return new Builder();
   }
@@ -45,6 +57,8 @@ public class ParquetOptions extends ColumnFilterOptions {
   public static class Builder extends ColumnFilterOptions.Builder<Builder> {
     private DType unit = DType.EMPTY;
     final List<Boolean> binaryAsStringColumns = new ArrayList<>();
+    long skipRows = 0;
+    Long numRows = null;
 
     /**
      * Specify the time unit to use when returning timestamps.
@@ -91,6 +105,26 @@ public class ParquetOptions extends ColumnFilterOptions {
       for (int i = 0 ; i < names.size() ; i++) {
         binaryAsStringColumns.add(true);
       }
+      return this;
+    }
+
+    /**
+     * Set the number of rows to skip from the start of the file.
+     * @param skipRows number of rows to skip
+     * @return builder for chaining
+     */
+    public Builder withSkipRows(long skipRows) {
+      this.skipRows = skipRows;
+      return this;
+    }
+
+    /**
+     * Set the number of rows to read. If not set, all rows after skipRows are read.
+     * @param numRows number of rows to read, or null for all rows
+     * @return builder for chaining
+     */
+    public Builder withNumRows(Long numRows) {
+      this.numRows = numRows;
       return this;
     }
 

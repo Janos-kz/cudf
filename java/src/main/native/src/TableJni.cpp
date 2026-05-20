@@ -2084,7 +2084,9 @@ Java_ai_rapids_cudf_Table_readParquetFromDataSource(JNIEnv* env,
                                                     jobjectArray filter_col_names,
                                                     jbooleanArray j_col_binary_read,
                                                     jint unit,
-                                                    jlong ds_handle)
+                                                    jlong ds_handle,
+                                                    jlong skip_rows,
+                                                    jlong num_rows)
 {
   JNI_NULL_CHECK(env, ds_handle, "no data source handle given", 0);
   JNI_NULL_CHECK(env, j_col_binary_read, "null col_binary_read", 0);
@@ -2102,6 +2104,15 @@ Java_ai_rapids_cudf_Table_readParquetFromDataSource(JNIEnv* env,
     auto builder = cudf::io::parquet_reader_options::builder(source);
     if (n_filter_col_names.size() > 0) {
       builder = builder.column_names(n_filter_col_names.as_cpp_vector());
+    }
+
+    // GDS zero-copy: pass skip_rows and num_rows so C++ Parquet reader
+    // only reads the row groups for this split, not the entire file
+    if (skip_rows > 0) {
+      builder.skip_rows(skip_rows);
+    }
+    if (num_rows >= 0) {
+      builder.num_rows(num_rows);
     }
 
     cudf::io::parquet_reader_options opts =
